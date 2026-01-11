@@ -4,7 +4,7 @@ import playwright from "eslint-plugin-playwright";
 
 export default [
   {
-    ignores: ["node_modules/", "playwright-report/", "test-results/"]
+    ignores: ["node_modules/", "playwright-report/", "test-results/"],
   },
   {
     files: ["**/*.ts"],
@@ -13,21 +13,21 @@ export default [
       parserOptions: {
         project: "./tsconfig.json",
         sourceType: "module",
-        ecmaVersion: 2022
-      }
+        ecmaVersion: 2022,
+      },
     },
     plugins: {
-      "@typescript-eslint": tseslintPlugin
+      "@typescript-eslint": tseslintPlugin,
     },
     rules: {
-      ...tseslintPlugin.configs.recommended.rules
-    }
+      ...tseslintPlugin.configs.recommended.rules,
+    },
   },
   {
     files: ["**/*.test.ts", "**/*.spec.ts"],
     plugins: {
-      playwright
+      playwright,
     },
-    ...playwright.configs["flat/recommended"]
-  }
+    ...playwright.configs["flat/recommended"],
+  },
 ];

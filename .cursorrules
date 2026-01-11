@@ -8,11 +8,12 @@
 ### Playwright Best Practices
 
 - Use `test.step()` to group related actions and improve test reports.
-- **Stable Selectors**: Prefer `getByRole()`, `getByTestId()`, and `getByLabel()`. When using CSS selectors, use attributes like `data-testid` or `data-pw` over XPath or fragile CSS classnames.
+- **Stable Selectors**: Prefer `getByRole()`, `getByTestId()`, and `getByLabel()`. When using CSS selectors, use attributes like `data-test`, `data-testid` or `data-pw` over XPath or fragile CSS classnames.
 - **Auto-waiting**: Playwright automatically waits for elements to be actionable. Avoid explicit waits where possible. Use `waitForSelector()` or `waitFor()` only when necessary for dynamic content.
 - **Web-First Assertions**: Use `expect()` assertions which retry and wait for conditions, reducing flakiness.
 - Use `expect.soft()` for non-critical assertions that shouldn't stop the test.
 - Always use descriptive test titles and step names.
+- Use consistent step naming (prefer "Check" over "Verify"). 
 
 ---
 
@@ -21,23 +22,38 @@
 - Store page objects in `tests/pages/` directory.
 - Each page class should have:
   - Locators as class properties.
-  - Methods that return `Promise<void>` or data (no assertions in page objects).
-  - Clear, action-based method names (e.g., `clickSubmitButton()`, `fillLoginForm()`).
+  - Methods that return `Promise<void>`, data, or Locators (NO assertions in page objects).
+  - Clear, action-based method names (e.g., `clickSubmitButton()`, `fillLoginForm()`, `getItemsCount()`, `getCartBadge()`).
 - Keep page objects focused on a single page/component.
+- **NO VALIDATIONS IN PAGE OBJECTS**: All assertions and validations must be in test specs, not in page object methods.
 
 ---
 
 ### Assertions & Expectations
 
+- **All validations must be in test specs**, never in page objects or service classes.
 - Always provide descriptive error messages in assertions: `expect(element, 'descriptive message').toBeVisible()`.
 - Use appropriate matchers: `toBeVisible()`, `toHaveText()`, `toContainText()`, `toHaveValue()`, etc.
 - **Test Check Order**:
-  - Verify UI elements visibility first
+  - Check UI elements visibility first
   - Check functionality second
   - Validate data last
-- Use soft assertions (`expect.soft()`) for non-critical checks to test as much as possible before failing.
 - Group related assertions logically.
 - For API tests, validate response structure, status codes, and data types.
+
+---
+
+### API Testing Best Practices
+
+- Use Playwright's `APIRequestContext` for API requests (via `request` fixture).
+- **Service/Endpoint Classes**: Keep them thin - only data access, no validation or assertions.
+  - Return raw `APIResponse` from service methods (not parsed JSON).
+  - Let tests handle all validation (status codes, response data).
+- **TypeScript Interfaces**: Always define interfaces for API request/response structures.
+- **Test Structure**: 
+  - Separate status check and data validation into different steps.
+  - One step = one action (e.g., "Send request", "Check status", "Check data").
+- **Validation in Tests**: All assertions (status codes, response structure, data) must be in test specs, not in service classes or page objects.
 
 ---
 
